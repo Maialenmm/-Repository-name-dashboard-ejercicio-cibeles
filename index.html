@@ -465,13 +465,15 @@
             
             // Datos anuales
             const labels = [];
-            const data = [];
+            const dataMinutes = [];
+            const dataHours = [];
             
             monthNames.forEach(month => {
-                const value = personData.months[month] || 0;
-                if (value > 0) {
+                const minutes = personData.months[month] || 0;
+                if (minutes > 0) {
                     labels.push(month);
-                    data.push(value);
+                    dataMinutes.push(minutes);
+                    dataHours.push((minutes / 60).toFixed(2)); // Convertir a horas con 2 decimales
                 }
             });
             
@@ -485,8 +487,8 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Minutos por mes',
-                        data: data,
+                        label: 'Horas por mes',
+                        data: dataHours,
                         backgroundColor: [
                             '#667eea', '#f093fb', '#4facfe', '#43e97b',
                             '#fa709a', '#30cfd0', '#a8edea', '#ff9a9e',
@@ -506,7 +508,11 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return `${context.parsed.y} minutos`;
+                                    const index = context.dataIndex;
+                                    const minutes = dataMinutes[index];
+                                    const hours = Math.floor(minutes / 60);
+                                    const mins = minutes % 60;
+                                    return `${context.parsed.y} horas (${hours} h ${mins} min)`;
                                 }
                             }
                         }
@@ -516,7 +522,7 @@
                             beginAtZero: true,
                             title: {
                                 display: true,
-                                text: 'Minutos',
+                                text: 'Horas',
                                 font: { size: 14, weight: 'bold' }
                             }
                         },
